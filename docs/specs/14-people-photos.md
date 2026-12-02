@@ -104,3 +104,10 @@ Service (its sub-chart is documented in the labs repository as an optional Lab 5
 - Unit test of the theme header: photo after the assistant button, without the button, Spanish text,
   `userPhoto: false`, idempotent, script syntax.
 - Lab cluster (dev volume): schema V7, upload and removal as an employee and as HR, portal header, English.
+
+## Integration with 4.0.x (Simple-based theme)
+4.0.0 (#28) replaced `tema.mjs` (Portal 8.5 copy) with `sitio.mjs` and the Simple-based theme, so the header photo is
+now part of the WCM HTML component `orbita-header-top` (`files/site/wcm/orbita/orbita-header-top.html`), next to the
+assistant button. `sitio.mjs` fills `{{pagesBase}}` and `{{apiUrl}}` (from `api.path`) and removes the block when
+`theme.userPhoto` is false. The component is updated by the chart on every upgrade. To verify on a DX with the 4.0.x
+site: the photo and initials in the header, the link to People and the DX toolbar profile menu (when the theme shows it).

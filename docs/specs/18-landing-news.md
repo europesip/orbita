@@ -94,3 +94,9 @@ Content Composer).
 - Lab cluster: `noticias.mjs` run twice (idempotent) and from the Job; reading as an employee; publishing as an editor
   and refused as an employee; browser walkthrough: landing page (desktop and mobile), reader, propose with image and
   rich text, preview, send, review and publish as HR, the author sees it published.
+
+## Integration with 4.0.x
+`after-push.sh` runs `noticias.mjs` after `sitio.mjs` (the 4.0.0 site step). The page `portada` is the first item of
+`pages.items`, so with `pages.mode: site` it is the first page of the site. The session regex accepts the `WAS_*`
+cookies of 3.2.0. The demo news images go to the DX DAM (`news.damCollection`): a DX without DAM is not supported by
+this step yet.

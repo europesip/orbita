@@ -3,7 +3,7 @@
 **English** · [Español](index.es.md)
 
 **ÓRBITA** is an intranet suite for **HCL DX Compose** (CF239) by **EUROPESIP**. Its React interface is published as
-six **Script Applications**; the logic and the data live in a REST API (**`orbita-api`**, Open Liberty) with
+eleven **Script Applications**; the logic and the data live in a REST API (**`orbita-api`**, Open Liberty) with
 PostgreSQL, which also includes an **MCP server** so that **HCL DX IQ** (or ÓRBITA's own assistant) can answer
 questions and act for the user. Everything is installed with **one Helm chart**, `hcl-dx-orbita`. Free and open source
 (MIT).
@@ -17,21 +17,26 @@ questions and act for the user. Everything is installed with **one Helm chart**,
 
 | App | What the user does |
 |---|---|
+| **Home** | Company news from HCL DX WCM (propose from a template, HR reviews and publishes), HR notices, events, celebrations |
 | **My intranet** | Quick clock-in, hours of the last six weeks, time-off balance, expenses by category, pending approvals, who is away in the next 14 days, latest notifications |
 | **Time tracking** | Clock in and out (office, remote...), corrections with approval |
 | **Time off** | Balance, requests, team calendar |
 | **Expenses and travel** | Reports and receipts (in-browser OCR), sending them for approval |
 | **Approvals** | Approve, reject and comment, with conversations |
+| **HR communication** | Notices with acknowledgement, private questions to HR, FAQ |
+| **Surveys** | Anonymous engagement surveys with templates, report, heat map and action plan |
+| **People** | Directory with availability today, profiles with photo, org chart, recognition |
+| **My documents** | Payslips, certificates and contracts (receipt), documents sent to HR |
 | **Time clock kiosk** | Clock in with a PIN or a QR card |
 
-Every app has the **«✨ Ask ÓRBITA» assistant**: it answers and acts **as the user asking**, with 26 MCP tools
+Every app has the **«✨ Ask ÓRBITA» assistant**: it answers and acts **as the user asking**, with 43 MCP tools
 («How many days of holiday do I have left?», «Approve macarena's holidays»). Examples:
 [What to ask the AI](ai-questions.md).
 
 ## Architecture
 
 ```
- Browser ── https://<DX host> ──┬── /wps/...         HCL DX: pages with the 6 Script Applications (WCM)
+ Browser ── https://<DX host> ──┬── /wps/...         HCL DX: pages with the 11 Script Applications (WCM)
                                 └── /orbita-api/v1   Ingress ──► orbita-api (Open Liberty, :9080)
                                                                    │  who is it? ── DX session cookie ──► DX profile API
                                                                    └─ PostgreSQL: database "orbita" (Flyway)

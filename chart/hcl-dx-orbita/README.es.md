@@ -4,8 +4,8 @@
 
 [English](https://github.com/europesip/orbita/blob/main/chart/hcl-dx-orbita/README.md) · **Español**
 
-Una intranet de empleados de código abierto (MIT) para HCL DX Compose: seis Script Applications (inicio, fichaje,
-vacaciones, gastos, aprobaciones y quiosco), su API REST (Open Liberty + PostgreSQL), un asistente y un servidor MCP para
+Una intranet de empleados de código abierto (MIT) para HCL DX Compose: once Script Applications (portada y noticias, mi
+intranet, fichaje, vacaciones, gastos, aprobaciones, comunicación con RRHH, encuestas, personas, mis documentos y quiosco), su API REST (Open Liberty + PostgreSQL), un asistente y un servidor MCP para
 HCL DX IQ. Un solo `helm install` sube las apps a WCM, despliega el tema de ÓRBITA (generado a partir del tema Simple de
 tu portal) y su contenido WCM, y crea el site propio `/wps/myportal/orbita/` (por defecto solo para usuarios
 autenticados). No necesita el DX Delivery Operator.

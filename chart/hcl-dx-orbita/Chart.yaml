@@ -3,8 +3,8 @@
 apiVersion: v2
 name: hcl-dx-orbita
 description: >-
-  ÓRBITA, intranet suite for HCL DX Compose: six Script Applications (time tracking, time off, expenses,
-  approvals, home and kiosk), their REST API and an MCP server for HCL DX IQ (Open Liberty + PostgreSQL).
+  ÓRBITA, intranet suite for HCL DX Compose: eleven Script Applications (landing page and news, my intranet,
+  time tracking, time off, expenses, approvals, HR communication, surveys, people, my documents and kiosk), their REST API and an MCP server for HCL DX IQ (Open Liberty + PostgreSQL).
 type: application
 version: 4.0.1
 appVersion: "4.0.1"
@@ -74,7 +74,7 @@ maintainers:
   - name: EUROPESIP
     url: https://www.europesip.com
 dependencies:
-  # Pushes the six Script Applications to WCM and creates the pages (after-push script)
+  # Pushes the eleven Script Applications to WCM and creates the pages (after-push script)
   - name: hcl-dx-scriptapp
     alias: scriptapps
     version: 0.2.0
