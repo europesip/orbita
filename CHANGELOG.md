@@ -2,6 +2,196 @@
 
 **English** · [Español](CHANGELOG.es.md)
 
+## Unreleased · New apps, photos, landing page and news (#3–#6, #14, #18)
+
+Four new apps (HR communication, People, My documents, Surveys), photos in People, a landing page with news from
+HCL DX WCM and the illustrated manual, contributed by **Justo Jiménez** (EUROPESIP) in pull requests #7, #15, #22 and
+#24, integrated on top of 4.0.1 (own site, authenticated users only, Simple-based theme, `dxPersistence`, `WAS_*`
+cookies and Artifact Hub are unchanged).
+
+**With the 4.0.x site and theme:**
+- The new pages (`portada`, `comunicacion`, `encuestas`, `personas`, `documentos`) come from `pages.items` like the
+  others: with `pages.mode: site`, **Home** (`portada`) is the first page of the site, so the site opens on it. Each new
+  page gets its own site area in the `orbita` library, and the footer of a new installation links to them (an existing
+  footer, changed in the Setting page, is kept).
+- The **photo of the signed-in user** is part of the ÓRBITA header component (`orbita-header-top`, updated by the
+  chart on every upgrade), next to the assistant button; `theme.userPhoto: false` removes it.
+- The news step (`files/noticias.mjs`) runs after `sitio.mjs` in the scriptapps Job and accepts the `WAS_*` session
+  cookies of 3.2.0. It needs the DX DAM for the demo news images.
+- The header colours of 4.0.x stay as they are (changed in the Setting page): the `theme.headerBackground` value of
+  these pull requests was removed in 4.0.0 and is not added back. The new ÓRBITA logo (`company-logo.png`, DX blue) is
+  uploaded on new installations only; on an existing one, upload a new version in the DAM collection `orbita`.
+- New values: `theme.userPhoto` and `news.*`.
+
+### Landing page and news
+
+- New app **Home** (page `portada`, the first one): company **news** from **HCL DX WCM**, HR notices to acknowledge,
+  upcoming events and holidays, celebrations and recognition, the open survey and quick links. With `pages.mode:
+  site` it is the first page of the site.
+- **WCM set up by the chart** (`news.*`, idempotent): library `orbita-noticias` (everybody reads; `news.editors` get
+  Editor), four sections, five authoring templates with presentation templates (news item, short news item, event,
+  welcome, team achievement) and six demo news with images in the DAM.
+- **Eleven designs** for any news item, chosen in the form with visual thumbnails: classic, full-page image, two
+  columns, poster, highlight (the standfirst as a quote), magazine (newspaper headline, drop cap, two-column text),
+  cinema (black, vignette, huge gradient headline), giant headline, diagonal (cut image and a tilted colour band), countdown
+  (days, hours and minutes to an event, live) and celebration (confetti, centred, round image). Stored in the WCM element `Diseno` (added to existing
+  templates on upgrade); each template suggests one (an event, the countdown; a welcome or an achievement, the celebration).
+- **Sixteen landing page designs**: classic, magazine, mosaic, carousel, timeline, headlines (with a breaking-news
+  ticker), dashboard, wall, night, focus, and three showpieces: **orbit** (the featured story as a glowing planet, the
+  others as satellites on two rotating orbits that stop on hover), **neon** (glowing grid, flickering neon headlines,
+  glass cards and a rotating gradient border) and **stories** (each story full screen with a fixed background, appearing
+  as you scroll, with a dot index and a reading progress bar), **constellation** (stories as twinkling stars joined by
+  lines that light up on hover), **3D carousel** (cards on a ring spinning in perspective, with a floor reflection) and
+  **bubbles** (stories floating as bubbles of different sizes that grow on hover). Animations honour *reduce motion*. HR chooses the company design; each person can choose another one for themselves
+  and go back to the company one. Previewed live behind the chooser. Stored in the new table `AJUSTE` (`V9__ajustes.sql`).
+- **Propose a news item**: anybody chooses a WCM template and fills a form generated from it (headline, section,
+  standfirst, image, dates, place, link and a rich-text body with a simple editor), previews it and sends it for review.
+- **Review (HR)**: publish (the browser creates the WCM content with the reviewer's WCM rights), return with a comment
+  or reject; HR can correct the text first. Notifications to HR and to the author. Content Composer stays available for
+  editors.
+- Why the review is in ÓRBITA: in CF238 the WCM REST API only lets administrators move content through a workflow
+  (users with the Reviewer role get 403).
+- API: `portada.resumen` and `noticias.*`; images of the news redrawn as JPEG (up to 1600 px, no metadata) and served
+  by `GET /orbita-api/v1/noticias/imagenes/{id}`; the rich text is cleaned with an allowlist on the server and in the
+  browser. Flyway migrations **`V8__noticias.sql`** and **`V9__ajustes.sql`**. Tested on PostgreSQL 17 with 64 automatic checks and end to end on
+  the lab cluster (propose, review, publish).
+- **Illustrated manual updated** to 3.2 (`docs/manual/`, English and Spanish): the eleven apps with screenshots, the
+  landing page and WCM news, the 43 AI tools, OpenID Connect and the 3.x history. Its source is now in the repository
+  (`docs/manual/fuente/`: HTML, CSS and screenshots; `node docs/manual/fuente/generar.mjs` prints both PDFs with
+  headless Chrome, taking the app icons from `web/src/marca.jsx`).
+
+### Photos in People
+
+- **Photo of each person** in **People**: each person adds, changes or removes their own from their profile (the camera
+  button on the photo), and HR can do it for anyone. It is optional: without a photo the initials are shown, as before.
+- The browser crops the picture to a square before sending it, and the server checks it (JPG or PNG by its content, 6
+  MB and 6,000 px per side at most) and draws it again at 256 px in JPEG: about 20 KB, and nothing of the original file
+  is kept (no camera or location data, no hidden content).
+- The photo appears wherever ÓRBITA knows who the person is: People (directory, profile, org chart, celebrations,
+  recognition), the header of the apps, My intranet, Approvals, Time off, Time tracking, HR communication, My documents
+  and Surveys.
+- **Integration with DX**: the ÓRBITA header shows the **photo of the signed-in user**, linked to
+  their profile in People, and puts it in the profile menu of the DX toolbar instead of its generic icon
+  (`theme.userPhoto`, on by default; only on the ÓRBITA pages). Each image is served by the new
+  `GET /orbita-api/v1/fotos/{usuario}` (with a DX session; `yo` = the signed-in user), versioned so the browser keeps it
+  in its cache until it changes.
+- Flyway migration **`V7__fotos.sql`** (table `EMPLEADO_FOTO`, apart from `EMPLEADO`) and illustrated demo photos
+  (drawn silhouettes, not real people) for seven of the nine demo people. Tested on PostgreSQL 17 with 35 automatic
+  checks.
+
+### Surveys
+
+- The pulse of HR communication becomes its own, more professional app, **Surveys** (page `encuestas`). Existing
+  surveys and answers are kept (series `PULSO`); the HR communication tab now leads to the new app.
+- **Prepare** (HR): **templates** (monthly pulse, annual engagement, wellbeing, remote work and flexibility, onboarding
+  or blank), **eight question types** (agreement scale, 1 to 5 scale, eNPS, yes/no, single choice, multiple choice,
+  statement matrix and text), required or optional questions, **sections** and ten **dimensions**; **draft**,
+  **preview**, opening **now or scheduled**, **duplicate**, **reminder** to those who have not answered (once a day at
+  most) and closing. Up to 30 questions.
+- **Answer**: step by step by sections, with a progress bar, a draft kept in the browser and a final screen explaining
+  what happens with the answers.
+- **Report**: participation (total and by department), **favourability index**, eNPS, **dimensions** with strengths and
+  areas to improve, **trend** against the previous survey of the same series, **heat map** by department, results of
+  each question, comments with search and frequent words, an **AI summary** (if the assistant is configured) and export
+  to **CSV** and **print or PDF**. A manager sees only their department.
+- **Action plan**: HR and managers publish actions (dimension, department, owner, deadline and status) that everyone who
+  received the survey can see, on a board by status and in the report.
+- **Anonymity by design** is unchanged: answers without user or time, a minimum number of answers to see any result and
+  protection against deduction by subtraction.
+- **AI**: new **`encuestas`** area with `pulso_pendientes`, `pulso_resultados` (now with favourability, dimensions and
+  trend) and the new `encuestas_plan_accion` (now **43 tools**, about 7,800 tokens; `readOnly: true` publishes 29). The
+  `pulso_*` tools leave the `comunicacion` area.
+- Flyway migration **`V6__encuestas.sql`** (new columns in the pulse tables and the `ENCUESTA_ACCION` table) and demo
+  data: this year's and last year's engagement surveys, three monthly pulses, a draft, a scheduled survey and an action
+  plan. Tested on PostgreSQL 17 with 70 automatic checks and in the browser.
+
+### My documents
+
+- A ninth app, **My documents** (page `documentos`, after People), with each person's documentation:
+  - **Payslips with their amounts** (gross, income tax, social security, other deductions and net): the latest one,
+    compared with the previous one and with the breakdown of the gross pay, and the **year in a chart** with its totals
+    and the average income tax rate.
+  - **Social security reports**, **tax withholding certificates**, **contracts**, **certificates** and other
+    documents, grouped by year and filtered by type, with a **PDF viewer** and download. New ones are marked until opened.
+  - **Receipt**: the publisher can ask for it (contracts, by default); the person signs it in the viewer and the
+    publisher is notified. A signed document can no longer be withdrawn.
+  - **Send to HR**: doctor's notes, qualifications, bank details and personal documents, which HR **reviews or
+    returns** with a reason («Received from staff» inbox).
+- **Publish** (HR and Accounting): one by one, with the payslip amounts and the net calculated, or **in a batch**: each
+  PDF is assigned to its person by the file name (DX user or full name) and the payslip amounts come in a CSV
+  (`usuario;bruto;irpf;ss;otras`). The staff list shows each person's latest payslip and what is not opened or signed.
+- **Privacy**: each person sees only their own; HR and Accounting, the company documents; what the staff send, only
+  HR. **The manager sees nothing of their team.** Only PDF, JPG and PNG are accepted (checked by their content), up to
+  6 MB.
+- **My intranet** shows the new payslip and the documents to sign.
+- **AI**: new **`documentos`** area with **3 query tools** (now **42**, about 7,500 tokens; `readOnly: true` publishes
+  28): `mis_documentos`, `mis_nominas` («how much was I paid in October?») and `documentos_por_revisar` (HR). Signing,
+  publishing, sending or reviewing documents stays in the app.
+- Flyway migration **`V5__documentos.sql`** (`DOCUMENTO` and `NOMINA` tables) and demo data: PDF payslips of the last
+  10 months with the extra payment, social security reports, tax certificates, a contract to sign and documents sent to
+  HR in the three states. The PDFs are generated by ÓRBITA and say they are demo documents with no validity. Tested on
+  PostgreSQL 17 with 60 automatic checks and in the browser (with real files and a batch with a CSV).
+
+### People
+
+- An eighth app, **People** (page `personas`, after HR communication), with three tabs:
+  - **Directory**: search by name, job title, department, office, skill or language (accents and case ignored), with
+    filters by department and by **availability today**. The ring around the avatar shows whether each person is in
+    the office, working remotely, on a break, not available or out (with the date they are back).
+  - **Org chart**: the tree of managers (`EMPLEADO.RESPONSABLE`), collapsible, with search; it opens on the branch of
+    the person looking.
+  - **Recognition**: public thanks between colleagues with a reason (teamwork, customer first, great idea, always
+    helpful, goal achieved); the person and their manager are notified, and the sender (or HR) can remove it.
+- **Profile** of each person: contact (email, phone, extension, office and location), length of service, reporting
+  line, team, peers, profile (about me, skills, languages, birthday if they make it visible) and the recognition
+  received. Everyone **edits their own profile**; **HR adds** the record of a DX user who does not have one yet and
+  changes the **organisation details** (job title, department, manager, role, office, holiday days), with no loops in
+  the org chart and HR unable to change its own role.
+- **Privacy**: the directory never shows the reason for a break or the type of an absence (sick leave shows as «out»),
+  nor clocking times, PIN or card; pending absences are not published and a birthday only appears if the person makes
+  it visible.
+- **Celebrations** of the next 30 days (visible birthdays, work anniversaries and new joiners) in the directory, and a
+  **People** card in My intranet with the latest recognition received.
+- **AI**: new **`personas`** area with **6 tools** (now **39**, about 6,900 tokens; `readOnly: true` publishes 25):
+  `persona_buscar`, `persona_ficha`, `organigrama`, `celebraciones`, `reconocimientos` and `reconocimiento_enviar`.
+  Editing the profile and the HR details stay in the app.
+- **Own icons for each app** with the ÓRBITA brand (the square with the blue gradient, the orbit, the satellite and
+  an own white drawing) in the header, the My intranet shortcuts and the notifications; the small icons of buttons and
+  lists are still the IBM Carbon ones DX uses.
+- Flyway migration **`V4__personas.sql`** (contact and profile columns in `EMPLEADO` and the `RECONOCIMIENTO` table)
+  and demo data; restoring the demo also empties the recognition. Tested on PostgreSQL 17 with 91 automatic checks and
+  in the browser (desktop, mobile, Spanish and English).
+
+### HR communication
+
+- A seventh app, **HR communication** (page `comunicacion`, after Approvals), with four tabs: **Notices** from HR to
+  everybody, a department or a role, with read tracking, an optional **acknowledgement** with a deadline and reminders
+  to whoever is missing; private **Questions to HR** (sent, in progress, resolved; the employee rates and can reopen)
+  with **suggested answers** from the FAQ and the notices while typing; anonymous **Pulse** surveys (1–5, eNPS, free
+  text); and the **FAQ**, maintained by HR.
+- **Privacy**: a question to HR is seen only by the employee and HR, **not by their manager**. **Anonymity by design**
+  in the pulse: answers are stored without user or time, results are shown only from a minimum number of answers
+  (`minimo`, default 5, never below 3), and a department is hidden when it could be worked out by subtraction. A manager
+  sees only their own department.
+- **My intranet** shows an HR communication card and a shortcut; the bell notifications open the right tab.
+- **AI**: new area **`comunicacion`** with **7 tools** (now **33 tools**, about 5,800 tokens; `readOnly: true` publishes
+  20). `solicitud_comentarios` and `solicitud_comentar` also take questions to HR (`clase` = `CONSULTA`). Acknowledging
+  a notice, answering the pulse and publishing notices or surveys stay in the app.
+- Flyway migration **`V3__comunicacion.sql`** (8 new tables) and demo data for the new app; restoring the demo also
+  empties them. Tested on PostgreSQL 17 with 66 automated checks and in the browser.
+- **HCL DX Compose look** in all seven apps, with the values measured in its Dashboard, Content Composer and
+  Reporting: Inter (the font DX loads), black text at 87 % and 60 %, blue `#0550dc`, thin grey borders and no shadows,
+  rectangular buttons (2 px radius; the secondary one is blue outlined), status labels like the "Published" chip,
+  section titles in normal weight and a flat white page header. No gradients, no uppercase labels and the **IBM Carbon icons** that DX
+  uses (`web/src/iconos.jsx`, Apache 2.0) instead of emojis. The ÓRBITA logo uses DX blue.
+- **HR communication** with a corporate intranet design: notices as **news** (featured, side column and list) with
+  pending acknowledgements as **tasks**; an open notice as a news page with its **read acknowledgement** block;
+  questions with a **"How can we help you?"** search before writing and a **case list** (HR starts in its inbox); the
+  pulse as a **form** with numbered questions and the answer distribution in the results; and the FAQ with **search**
+  and collapsible sections.
+- **Not yet in a release**: the chart still pins the 4.0.1 images, which do not contain these apps. A new release (tag
+  `v*`) must build the images before installing them on DX Compose.
+
 ## 4.0.1 · 2026-11-28 · Artifact Hub listing (no change to the API or the apps)
 
 Same code as 4.0.0: this release publishes the chart metadata on Artifact Hub (it is read from each new chart

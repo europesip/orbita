@@ -62,10 +62,11 @@ helm upgrade --install "$RELEASE" "$CHART" "${VER[@]}" -n "$SHARED_NS" --timeout
   --set mcp.networkPolicy.integratorNamespace="$DX_NS" \
   --set scriptapps.dx.host="$DX_HOST" --set scriptapps.dx.credentialsSecret=orbita-dx --set scriptapps.dx.caSecret=orbita-dx-ca \
   --set scriptapps.dxclient.acceptLicense=true \
+  --set 'news.editors[0]=cn=dxmarketing,ou=groups,dc=dxdemo,dc=com' \
   ${DXCLIENT_IMAGE:+--set scriptapps.dxclient.image="$DXCLIENT_IMAGE"} \
   "${PULL[@]}" "$@"
 kubectl -n "$SHARED_NS" rollout status deploy/"$RELEASE"-api --timeout=10m
 kubectl -n "$SHARED_NS" logs job/"$RELEASE"-scriptapps-push -c dxclient | tail -3
 echo
-echo "Páginas: https://$DX_HOST/wps/myportal/Home/{mi-intranet,fichaje,vacaciones,gastos,aprobaciones,quiosco}"
+echo "Páginas: https://$DX_HOST/wps/myportal/Home/{mi-intranet,fichaje,vacaciones,gastos,aprobaciones,comunicacion,encuestas,personas,documentos,quiosco}"
 echo "Asistente de IA (opcional): scripts/registrar-mcp-en-iq.sh   ·   Comprobar: scripts/verificar.sh"
