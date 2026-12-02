@@ -8,3 +8,5 @@
 set -eu
 D=$(dirname "$0")
 node "$D/sitio.mjs" "$D"
+# Landing page news (news.enabled, issue #18): WCM library, access, sections, templates and demo news
+node "$D/noticias.mjs" "$D/noticias.json" "$D"

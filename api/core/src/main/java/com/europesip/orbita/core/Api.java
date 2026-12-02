@@ -131,13 +131,28 @@ final class Api {
             case "inicio.resumen": return inicio();
             default:
                 if (op.startsWith("gastos.") || op.startsWith("viaje.")) return new Gastos(this, c).ejecutar(op, p);
+                if (op.startsWith("encuestas.") || op.startsWith("pulso.")) return new Encuestas(this, c).ejecutar(op, p);
+                if (op.startsWith("comunicados.") || op.startsWith("consultas.") || op.startsWith("faq.")
+                        || op.equals("comunicacion.resumen")) {
+                    return new Comunicacion(this, c).ejecutar(op, p);
+                }
+                if (op.startsWith("personas.") || op.startsWith("reconocimientos.")) return new Directorio(this, c).ejecutar(op, p);
+                if (op.startsWith("fotos.")) return new Fotos(this, c).ejecutar(op, p);
+                if (op.startsWith("noticias.") || op.startsWith("portada.")) return new Noticias(this, c).ejecutar(op, p);
+                if (op.startsWith("docs."))return new Documentos(this, c).ejecutar(op, p);
                 throw new Aviso("Operación desconocida: " + op);
         }
     }
 
     Emp yo() { return yo; }
 
+    /** Festivos cargados (fecha → nombre), en orden. */
+    Map<LocalDate, String> festivos() { return festivos; }
+
     Emp emp(String usuario) { return plantilla.get(usuario); }
+
+    /** Toda la plantilla, en orden alfabético. */
+    java.util.Collection<Emp> plantilla() { return plantilla.values(); }
 
     // ---------------------------------------------------------------- Personas
 
@@ -154,6 +169,8 @@ final class Api {
         j.put("pin", yo.pin);
         j.put("tarjeta", yo.tarjeta);
         j.put("avisos", Social.avisos(c, yo.usuario).get("noLeidos"));
+        Fotos.Imagen foto = Fotos.imagen(c, yo.usuario);
+        j.put("foto", foto == null ? null : foto.version());   // versión de su foto (la cabecera del tema la usa)
         return j;
     }
 
@@ -204,7 +221,15 @@ final class Api {
                 "vacaciones", vac.get("vacaciones"), "propios", vac.get("propios"), "proxima", vac.get("proxima"),
                 "gastos", gastos.get("kpi"), "gastosPorCategoria", cats,
                 "pendientes", pend.subList(0, Math.min(4, pend.size())), "numPendientes", pend.size(),
-                "fuera", fuera, "avisos", Social.avisos(c, yo.usuario));
+                "fuera", fuera, "avisos", Social.avisos(c, yo.usuario), "comunicacion", new Comunicacion(this, c).resumen(),
+                "personas", new Directorio(this, c).resumenInicio(), "documentos", documentosInicio());
+    }
+
+    /** Mis documentos en Mi intranet: lo nuevo, lo que falta por firmar y la última nómina (sin el año entero). */
+    private Map<String, Object> documentosInicio() throws SQLException {
+        Map<String, Object> r = new Documentos(this, c).resumen();
+        r.remove("anio");
+        return r;
     }
 
     /** Personas a cargo directo (RRHH ve a toda la plantilla). */

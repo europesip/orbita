@@ -575,7 +575,9 @@ async function damImage(cid, file) {
 // ---------------------------------------------------------------------------------------------------------------
 const cfgOf = (name) => JSON.parse(readFileSync(join(HERE, name), 'utf8'));
 // Placeholders of the chart in the WCM files: {{pagesBase}} = URL of the ÓRBITA pages (pages.base, derived from pages.mode)
-const text = (rel) => readFileSync(join(HERE, rel), 'utf8').split('{{pagesBase}}').join(values.pagesBase);
+// and {{apiUrl}} = public URL of the ÓRBITA API (api.path + /v1)
+const text = (rel) => readFileSync(join(HERE, rel), 'utf8').split('{{pagesBase}}').join(values.pagesBase)
+  .split('{{apiUrl}}').join(values.apiUrl || '/orbita-api/v1');
 const imageType = (f) => (/\.svg$/i.test(f) ? 'image/svg' : /\.jpe?g$/i.test(f) ? 'image/jpeg' : /\.ico$/i.test(f) ? 'image/x-icon' : 'image/png');
 // Parent id (preset folders have ids such as <library id>-10)
 const parentOf = (xml) => (xml.match(/<link rel="parent" href="[^"]*\/(?:Folder|SiteArea|Library)\/([^"/]+)"/) || [])[1];
@@ -728,9 +730,11 @@ async function installOrbita() {
   mkdirSync(join(LOG_DIR, 'preview'), {recursive: true});
   for (const k of [c.headerTop, c.footerBrand].filter(Boolean)) {
     let html = text(k.file).replace(/\{\{image:([^}]+)\}\}/g, (all, f) => url[f] || fail(`${k.file}: ${all} is not in headerTop.images`));
-    // Chart options: "Powered by HCL Software" (theme.hclLogo) and the assistant button (theme.assistantButton)
+    // Chart options: "Powered by HCL Software" (theme.hclLogo), the assistant button (theme.assistantButton) and the user photo
     if (values.theme.hclLogo === false) html = html.replace(/\s*<span class="orbitaTop__hcl">[\s\S]*?<\/span>\s*<\/span>/, '');
     if (values.theme.assistantButton === false) html = html.replace(/\s*<button type="button" class="orbitaTop__chat"[\s\S]*?<\/button>/, '');
+    // Photo of the signed-in user, linked to People (theme.userPhoto, issue #14)
+    if (values.theme.userPhoto === false) html = html.replace(/\s*<!-- Foto del usuario conectado[\s\S]*?<\/script>/, '');
     writeFileSync(join(LOG_DIR, 'preview', `${k.component}.html`), html);
     await ensureHtmlComponent(lib, comps, k.component, html, k.component);
   }

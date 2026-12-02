@@ -3,7 +3,7 @@
 [English](index.md) · **Español**
 
 **ÓRBITA** es una suite de intranet para **HCL DX Compose** (CF239) de **EUROPESIP**. Su interfaz React se publica como
-seis **Script Applications**; la lógica y los datos viven en una API REST (**`orbita-api`**, Open Liberty) con
+once **Script Applications**; la lógica y los datos viven en una API REST (**`orbita-api`**, Open Liberty) con
 PostgreSQL, que incluye además un **servidor MCP** para que **HCL DX IQ** (o el asistente propio de ÓRBITA) responda
 preguntas y actúe por el usuario. Todo se instala con **un chart de Helm**, `hcl-dx-orbita`. Software libre y de código
 abierto (MIT).
@@ -17,21 +17,26 @@ abierto (MIT).
 
 | Aplicación | Qué hace el usuario |
 |---|---|
+| **Portada** | Noticias de la empresa desde HCL DX WCM (se proponen con una plantilla, RRHH revisa y publica), comunicados, eventos, celebraciones |
 | **Mi intranet** | Fichaje rápido, horas de las últimas seis semanas, saldo de vacaciones, gastos por categoría, aprobaciones pendientes, quién falta en los próximos 14 días, últimas notificaciones |
 | **Fichaje** | Fichar entrada y salida (oficina, teletrabajo...), correcciones con aprobación |
 | **Vacaciones** | Saldo, solicitudes, calendario del equipo |
 | **Gastos y viajes** | Hojas de gastos y tickets (OCR en el navegador), envío para aprobación |
 | **Aprobaciones** | Aprobar, rechazar y comentar, con conversaciones |
+| **Comunicación con RRHH** | Comunicados con acuse de lectura, consultas privadas a RRHH, preguntas frecuentes |
+| **Encuestas** | Encuestas de clima anónimas con plantillas, informe, mapa de calor y plan de acción |
+| **Personas** | Directorio con la disponibilidad de hoy, fichas con foto, organigrama, reconocimientos |
+| **Mis documentos** | Nóminas, certificados y contratos (con recibí), documentos enviados a RRHH |
 | **Quiosco de fichaje** | Fichar con un PIN o una tarjeta QR |
 
-Cada aplicación tiene el **asistente «✨ Pregúntale a ÓRBITA»**: responde y actúa **como el usuario que pregunta**, con 26
+Cada aplicación tiene el **asistente «✨ Pregúntale a ÓRBITA»**: responde y actúa **como el usuario que pregunta**, con 43
 herramientas MCP («¿Cuántos días de vacaciones me quedan?», «Aprueba las vacaciones de macarena»). Ejemplos:
 [Qué preguntarle a la IA](preguntas-ia.md).
 
 ## Arquitectura
 
 ```
- Navegador ── https://<host de DX> ──┬── /wps/...         HCL DX: páginas con las 6 Script Applications (WCM)
+ Navegador ── https://<host de DX> ──┬── /wps/...         HCL DX: páginas con las 11 Script Applications (WCM)
                                      └── /orbita-api/v1   Ingress ──► orbita-api (Open Liberty, :9080)
                                                                         │  ¿quién es? ── cookie de sesión de DX ──► API de perfil de DX
                                                                         └─ PostgreSQL: base de datos "orbita" (Flyway)

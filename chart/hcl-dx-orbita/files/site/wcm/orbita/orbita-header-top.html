@@ -46,12 +46,24 @@ html.orbita-asistente .orbitaTop__chat{display:inline-flex}
 .orbitaTop__chat:hover,.orbitaTop__chat:focus-visible{background:rgba(255,255,255,.2)}
 .orbitaTop__chat img{width:30px;height:30px;border-radius:9px;display:block}
 
+/* Foto del usuario conectado (Personas, issue #14): oculta hasta que la API contesta; con foto, también en el menú de
+   perfil de la barra de herramientas de DX */
+.orbitaTop__yo{display:none;flex:0 0 auto;align-items:center;gap:10px;color:#fff!important;text-decoration:none!important;
+  font:600 14px/1.2 Arial,sans-serif;border-radius:24px;padding:3px 3px 3px 12px}
+.orbitaTop__yo.orbitaTop__listo{display:inline-flex}
+.orbitaTop__yo:hover,.orbitaTop__yo:focus-visible{background:rgba(255,255,255,.12)}
+.orbitaTop__yo img,.orbitaTop__yo i{width:36px;height:36px;border-radius:50%;display:block;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.orbitaTop__yo i{display:grid;place-items:center;background:#0b5fff;font:600 14px/1 Arial,sans-serif;font-style:normal}
+#wpToolbarProfileMenu.orbitaConFoto .wpToolbarProfileSVG{display:none}
+#wpToolbarProfileMenu .orbitaFotoBarra{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+
 /* Móvil: todo apilado y centrado */
 @media (max-width:767px){
   .orbitaTop__inner{justify-content:center;padding:10px 16px}
   .orbitaTop__marca{justify-content:center;flex-wrap:wrap;gap:12px}
   .orbitaTop__hcl{padding-left:12px}
   .orbitaTop__centro{flex-basis:100%}
+  .orbitaTop__yo span{display:none}
 }
 </style>
 
@@ -77,6 +89,23 @@ html.orbita-asistente .orbitaTop__chat{display:inline-flex}
       <img src="{{image:orbita-icon.png}}" alt="">
       <span>Ask ÓRBITA</span>
     </button>
+
+    <!-- Foto del usuario conectado (Personas): la API dice quién es (GET /yo) y se pinta su foto, o sus iniciales; enlaza
+         con su ficha. Sin ficha en ÓRBITA (o sin sesión) no se muestra nada. Al cambiar la foto en Personas (evento
+         orbita:foto) se actualiza sin recargar. theme.userPhoto: false lo quita. -->
+    <a class="orbitaTop__yo" href="{{pagesBase}}personas" title="My profile in People"><span></span></a>
+    <script>(function(){var a=document.currentScript&&document.currentScript.previousElementSibling,api='{{apiUrl}}';
+if(!a||!window.fetch)return;fetch(api+'/yo',{credentials:'same-origin',headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():null}).then(function(y){
+if(!y||!y.usuario)return;var n=String(y.nombre||y.usuario),ini=n.split(' ').map(function(p){return p.charAt(0)}).slice(0,2).join('');
+a.href=a.getAttribute('href')+'#persona='+encodeURIComponent(y.usuario);a.firstChild.textContent=n.split(' ')[0];a.setAttribute('aria-label',n);
+function barra(src){var m=document.getElementById('wpToolbarProfileMenu'),b=m&&m.querySelector('a'),f=m&&m.querySelector('.orbitaFotoBarra');
+if(!b)return;if(!src){if(f)f.parentNode.removeChild(f);m.classList.remove('orbitaConFoto');return}
+if(!f){f=document.createElement('img');f.className='orbitaFotoBarra';f.alt='';b.insertBefore(f,b.firstChild)}f.src=src;m.classList.add('orbitaConFoto')}
+function pintar(v){while(a.childNodes.length>1)a.removeChild(a.lastChild);var img=new Image();img.alt='';
+img.onload=function(){a.appendChild(img);a.classList.add('orbitaTop__listo');barra(img.src)};
+img.onerror=function(){var i=document.createElement('i');i.textContent=ini;a.appendChild(i);a.classList.add('orbitaTop__listo');barra(null)};
+if(v===null)img.onerror();else img.src=api+'/fotos/yo'+(v?'?v='+v:'');}
+pintar(y.foto===undefined?'':y.foto);window.addEventListener('orbita:foto',function(e){if(e.detail&&e.detail.usuario===y.usuario)pintar(e.detail.version)});}).catch(function(){});})();</script>
 
   </div>
 </div>

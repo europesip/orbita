@@ -2,7 +2,7 @@
 # Copyright (c) 2026 EUROPESIP
 # ÓRBITA · construye, prueba y publica en ghcr.io:
 #   - imagen orbita-api         (images/api/Dockerfile: Open Liberty + API REST + MCP)
-#   - imagen orbita-scriptapps  (images/scriptapps/Dockerfile: las seis Script Applications)
+#   - imagen orbita-scriptapps  (images/scriptapps/Dockerfile: las once Script Applications)
 #   - chart hcl-dx-orbita       (oci://ghcr.io/<owner>/charts)
 #
 #   pull request     -> construir y probar, sin publicar
@@ -70,7 +70,7 @@ jobs:
         run: |
           docker run --rm test:orbita-scriptapps sh -c '
             set -e
-            for a in mi-intranet fichaje vacaciones gastos aprobaciones quiosco; do
+            for a in portada mi-intranet fichaje vacaciones gastos aprobaciones comunicacion encuestas personas documentos quiosco; do
               test -f /app/$a/index.html; test -f /app/$a/orbita.js; test -f /app/$a/orbita.css
             done
             big=$(find /app -type f -size +4500k); [ -z "$big" ] || { echo "files over 4.5 MB: $big"; exit 1; }

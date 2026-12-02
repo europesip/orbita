@@ -25,16 +25,30 @@ data:
   sitio.json: {{ toJson (dict
       "theme" (dict "enabled" .Values.theme.enabled "folder" .Values.theme.name "uniqueName" .Values.theme.uniqueName
                     "title" .Values.theme.title "base" (dict "folder" .Values.theme.base.folder "uniqueName" .Values.theme.base.uniqueName)
-                    "languages" .Values.theme.languages "hclLogo" .Values.theme.hclLogo "assistantButton" .Values.theme.assistantButton)
+                    "languages" .Values.theme.languages "hclLogo" .Values.theme.hclLogo "assistantButton" .Values.theme.assistantButton
+                    "userPhoto" .Values.theme.userPhoto)
       "libraries" .Values.theme.libraries
       "access" .Values.theme.access
       "logoBase64" .Values.theme.logoBase64
       "dryRun" .Values.theme.dryRun
       "pages" (dict "create" .Values.pages.create "mode" $mode "parent" .Values.pages.parent "site" .Values.pages.site
                     "items" .Values.pages.items "skin" .Values.pages.skin "pageTemplate" .Values.pages.pageTemplate)
-      "pagesBase" (include "orbita.pagesBase" .)) | quote }}
+      "pagesBase" (include "orbita.pagesBase" .)
+      "apiUrl" (printf "%s/v1" .Values.api.path)) | quote }}
+  # Landing page news (news.*, issue #18): noticias.mjs, run by after-push.sh after sitio.mjs
+  noticias.mjs: |
+{{ .Files.Get "files/noticias.mjs" | indent 4 }}
+  noticias.json: |
+    {{- toJson (dict "enabled" (and .Values.news.enabled .Values.pages.create) "library" .Values.news.library "title" .Values.news.title
+          "language" .Values.news.language "editors" .Values.news.editors "demo" .Values.news.demo
+          "damCollection" .Values.news.damCollection "formLogin" (ne (toString .Values.dx.oidcSupport) "false")
+          "dryRun" .Values.theme.dryRun) | nindent 4 }}
 binaryData:
   # Images of files/site/theme/images/ (logos and favicon of the theme, header and Setting fields)
   {{- range $path, $_ := .Files.Glob "files/site/theme/images/*" }}
   site-img-{{ base $path }}: {{ $.Files.Get $path | b64enc }}
+  {{- end }}
+  # Images of the demo news (files/news/), uploaded once to the DAM collection news.damCollection
+  {{- range $path, $_ := .Files.Glob "files/news/*" }}
+  {{ base $path }}: {{ $.Files.Get $path | b64enc }}
   {{- end }}
