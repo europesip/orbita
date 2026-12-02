@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // Encuestas: encuestas de clima anónimas. La plantilla responde de forma guiada (secciones, progreso, borrador en el
 // navegador); RRHH las prepara (plantillas, ocho tipos de pregunta, dimensiones, borrador, vista previa, apertura
 // programada) y ve el informe (participación, favorabilidad, dimensiones, mapa de calor, eNPS, tendencia, comentarios

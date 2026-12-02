@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // ÓRBITA · Portada: noticias de la empresa (contenido de HCL DX WCM), comunicados de RRHH, próximos eventos y festivos,
 // celebraciones, reconocimientos, la encuesta pendiente y los accesos a las aplicaciones.
 //

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // Comunicación con RRHH: comunicados con acuse de lectura, consultas a RRHH (con respuestas sugeridas antes de
 // preguntar) y preguntas frecuentes, que publica y atiende RRHH. Las encuestas (el antiguo pulso) están en su propia
 // aplicación, Encuestas.

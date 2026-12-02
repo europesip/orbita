@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // Personas: el directorio de la plantilla. Buscador con la disponibilidad de hoy de cada persona, ficha (contacto,
 // línea de responsables, equipo, perfil y reconocimientos), organigrama, celebraciones y reconocimientos entre
 // compañeros. Cada persona edita su perfil; RRHH da de alta fichas nuevas y cambia los datos de organización.

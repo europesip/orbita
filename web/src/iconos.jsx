@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT AND Apache-2.0
+// Copyright (c) 2026 EUROPESIP (code); the icon drawings are IBM Carbon icons, Apache-2.0 (see NOTICE)
 // Iconos de ÓRBITA: los de IBM Carbon (https://carbondesignsystem.com/elements/icons/library, licencia Apache 2.0),
 // el mismo juego que usa la interfaz de HCL DX Compose (cuadrícula de 32×32, formas rellenas de trazo fino). El destello
 // del asistente es el icono de HCL DX IQ de la barra de DX. Heredan el color del texto (currentColor) y miden 1em.

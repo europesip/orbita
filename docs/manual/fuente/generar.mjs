@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // ÓRBITA · Genera el manual ilustrado en PDF (español e inglés) a partir de manual.es.html y manual.en.html.
 //   node docs/manual/fuente/generar.mjs            (desde la raíz del repositorio; necesita Google Chrome o Chromium)
 // 1. Saca los iconos de las aplicaciones de web/src/marca.jsx (los mismos que ven los usuarios) a img/app-*.svg.

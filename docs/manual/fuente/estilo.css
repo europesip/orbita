@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 EUROPESIP */
 /* ÓRBITA · estilo del manual ilustrado (A4, impreso a PDF con Chrome por generar.mjs) */
 @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
 :root {

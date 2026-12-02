@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // ÓRBITA · Cliente de HCL DX WCM (API REST v2) para la portada. Va con la sesión de DX de quien mira (mismo host): cada
 // persona ve lo que WCM le deja ver y solo quien tiene permiso de editor en la biblioteca puede publicar.
 //

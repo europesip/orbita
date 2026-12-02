@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EUROPESIP
 // Mis documentos: la documentación de cada empleado. Nóminas (con sus importes y el año de un vistazo), informes de
 // cotización, certificados de retenciones, contratos y certificados que publica la empresa, con «recibí» cuando se
 // pide; y los documentos que el empleado envía a RRHH. RRHH y Administración publican (de uno en uno o en lote, con
